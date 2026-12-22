@@ -10,31 +10,32 @@
   button{padding:10px 16px;margin:5px 5px 5px 0;border:0;border-radius:7px;background:#1769aa;color:white;cursor:pointer}
   button.secondary{background:#52616b}
   button.danger{background:#c0392b}
+  button:disabled{opacity:.6;cursor:not-allowed}
   input,textarea{padding:10px;border:1px solid #b9c4cf;border-radius:7px;width:min(100%,420px);display:block;margin:8px 0}
-  .count{font-size:34px;font-weight:bold;color:#1769aa}
+  .count{font-size:38px;font-weight:bold;color:#1769aa}
   .hint{color:#52616b;font-size:14px}
   .spacer{height:500px;background:linear-gradient(#e9f0f5,#fff);border-radius:8px;padding:20px}
-  #logBox{background:#1e272e;color:#d2dae2;padding:12px;border-radius:8px;height:200px;overflow-y:auto;font-family:monospace;font-size:13px;line-height:1.5;margin-top:10px}
+  #logBox{background:#1e272e;color:#d2dae2;padding:12px;border-radius:8px;height:220px;overflow-y:auto;font-family:monospace;font-size:13px;line-height:1.5;margin-top:10px}
   .log-entry{border-bottom:1px solid #2f3640;padding:3px 0}
   .log-time{color:#0fbcf9;margin-right:8px}
 </style>
 </head>
 <body>
 <h1>MultiProfile Sync Test</h1>
-<p class="hint">Bu sayfa, ana profildeki temel işlemlerin arka plan profillerine iletilip iletilmediğini test etmek içindir. Veriler tarayıcıda (localStorage) saklanır.</p>
+<p class="hint">Ortak sayaç ve loglar Supabase üzerinde tutulur; tüm arkadaşların aynı sayıyı görür.</p>
 
 <div class="card">
-  <h2>1. Tıklama testi</h2>
-  <p>Butona tıkla. Her profilde bu sayaç kendi oturumunda artar ve kaydedilir.</p>
+  <h2>1. Ortak Tıklama Testi</h2>
+  <p>Butona tıkla. Tüm kullanıcıların tıklamaları ortak sayaçta toplanır.</p>
   <div class="count" id="counter">0</div>
-  <button id="addButton">Sayacı artır</button>
-  <button id="resetButton" class="danger">Sayacı sıfırla</button>
-  <button id="resetAllButton" class="secondary">Tüm testi sıfırla</button>
+  <button id="addButton">Sayacı artır (+1)</button>
+  <button id="resetButton" class="danger">Sıfırla</button>
+  <p class="hint" id="status">Bağlanıyor...</p>
 </div>
 
 <div class="card">
   <h2>2. Metin yazma testi</h2>
-  <p>Yazdıktan sonra alanın dışına tıkla veya Tab tuşuna bas. Diğer profillere alan değeri gönderilir.</p>
+  <p>Yazdıktan sonra alanın dışına tıkla veya Tab tuşuna bas. Değişiklik loga düşer.</p>
   <input id="nameInput" type="text" placeholder="Buraya bir metin yaz">
   <textarea id="notes" rows="3" placeholder="Buraya not yaz"></textarea>
   <p class="hint">Şifre alanları güvenlik nedeniyle senkronize edilmez.</p>
@@ -46,112 +47,174 @@
 </div>
 
 <div class="card">
-  <h2>Log Kayıtları (Kalıcı)</h2>
-  <p class="hint">Sayfa yenilense bile yapılan tüm işlemler ve tıklama sayısı burada tutulur.</p>
+  <h2>Ortak Log Kayıtları</h2>
+  <button id="refreshBtn" class="secondary">Yenile</button>
   <button id="downloadLogBtn" class="secondary">Logları İndir (.txt)</button>
-  <button id="clearLogBtn" class="danger">Logları Temizle</button>
   <div id="logBox"></div>
 </div>
 
 <div class="card">
   <h2>4. Kaydırma testi</h2>
-  <p>Sayfayı aşağı kaydır. Arka plan profilleri de aynı kaydırma konumuna gitmelidir.</p>
+  <p>Sayfayı aşağı kaydır.</p>
   <div class="spacer">Sayfanın alt bölümüne kaydırmayı dene.</div>
   <p id="bottom">Sayfanın sonuna ulaştın.</p>
 </div>
 
-<script>
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://pkcwmztjfzrlvvwfrqcy.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_bHqW0DC31UhqQ--0pgfxkQ_213d3e4M';
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
   const counterEl = document.getElementById('counter');
+  const statusEl = document.getElementById('status');
   const logBoxEl = document.getElementById('logBox');
+  const addButton = document.getElementById('addButton');
+  const resetButton = document.getElementById('resetButton');
   const nameInput = document.getElementById('nameInput');
   const notesInput = document.getElementById('notes');
   const agreeCheckbox = document.getElementById('agree');
 
-  // Kayıtlı verileri yükle
-  let count = Number(localStorage.getItem('mps_counter')) || 0;
-  let logs = JSON.parse(localStorage.getItem('mps_logs')) || [];
+  let cachedLogs = [];
 
-  counterEl.textContent = count;
-  renderLogs();
-
-  // Log ekleme fonksiyonu
-  function addLog(message) {
-    const now = new Date();
-    const time = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR');
-    logs.push({ time, message });
-    localStorage.setItem('mps_logs', JSON.stringify(logs));
-    renderLogs();
+  function setBusy(busy) {
+    addButton.disabled = busy;
+    resetButton.disabled = busy;
   }
 
-  // Logları ekrana çizme
-  function renderLogs() {
-    logBoxEl.innerHTML = logs.map(item =>
-      `<div class="log-entry"><span class="log-time">[${item.time}]</span>${item.message}</div>`
-    ).join('');
-    logBoxEl.scrollTop = logBoxEl.scrollHeight;
+  async function loadCounter() {
+    const { data, error } = await supabase
+      .from('click_counter')
+      .select('total')
+      .eq('id', 1)
+      .single();
+
+    if (error) {
+      statusEl.textContent = 'Sayaç okunamadı: ' + error.message;
+      return;
+    }
+    counterEl.textContent = data.total;
+    statusEl.textContent = 'Ortak veritabanına bağlı.';
   }
 
-  // 1. Tıklama testi
-  document.getElementById('addButton').addEventListener('click', () => {
-    count++;
-    counterEl.textContent = count;
-    localStorage.setItem('mps_counter', count);
-    addLog(`Sayaç artırıldı -> Yeni değer: ${count}`);
+  async function loadLogs() {
+    const { data, error } = await supabase
+      .from('click_logs')
+      .select('id, created_at, action, detail, total_after')
+      .order('id', { ascending: false })
+      .limit(100);
+
+    if (error) {
+      statusEl.textContent = 'Loglar okunamadı: ' + error.message;
+      return;
+    }
+    cachedLogs = data || [];
+    logBoxEl.innerHTML = cachedLogs.map(item => {
+      const time = new Date(item.created_at).toLocaleString('tr-TR');
+      const extra = item.detail ? ` (${item.detail})` : '';
+      return `<div class="log-entry"><span class="log-time">[${time}]</span>${item.action}${extra} -> Toplam: ${item.total_after}</div>`;
+    }).join('');
+  }
+
+  async function refreshAll() {
+    await Promise.all([loadCounter(), loadLogs()]);
+  }
+
+  addButton.addEventListener('click', async () => {
+    setBusy(true);
+    const { data, error } = await supabase.rpc('increment_counter', {
+      delta: 1,
+      p_action: 'click',
+      p_detail: navigator.userAgent.slice(0, 40)
+    });
+    setBusy(false);
+
+    if (error) {
+      statusEl.textContent = 'Artırma hatası: ' + error.message;
+      return;
+    }
+    counterEl.textContent = data;
+    await loadLogs();
   });
 
-  document.getElementById('resetButton').addEventListener('click', () => {
-    count = 0;
-    counterEl.textContent = count;
-    localStorage.setItem('mps_counter', count);
-    addLog('Sayaç sıfırlandı (0)');
+  resetButton.addEventListener('click', async () => {
+    if (!confirm('Ortak sayacı 0 yapmak istediğine emin misin?')) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc('reset_counter', {
+      p_detail: 'manual_reset'
+    });
+    setBusy(false);
+
+    if (error) {
+      statusEl.textContent = 'Sıfırlama hatası: ' + error.message;
+      return;
+    }
+    counterEl.textContent = data;
+    await loadLogs();
   });
 
-  // Tüm test durumunu sıfırla
-  document.getElementById('resetAllButton').addEventListener('click', () => {
-    count = 0;
-    counterEl.textContent = 0;
-    localStorage.setItem('mps_counter', 0);
-
-    nameInput.value = '';
-    notesInput.value = '';
-    agreeCheckbox.checked = false;
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    addLog('Tüm test alanları ve sayaç sıfırlandı');
+  nameInput.addEventListener('change', async () => {
+    const currentTotal = Number(counterEl.textContent) || 0;
+    await supabase.from('click_logs').insert({
+      action: 'text_change',
+      detail: `nameInput: ${nameInput.value.slice(0, 80)}`,
+      total_after: currentTotal
+    });
+    await loadLogs();
   });
 
-  // 2. Metin yazma testi
-  nameInput.addEventListener('change', () => {
-    addLog(`Metin alanı değişti: "${nameInput.value}"`);
+  notesInput.addEventListener('change', async () => {
+    const currentTotal = Number(counterEl.textContent) || 0;
+    await supabase.from('click_logs').insert({
+      action: 'notes_change',
+      detail: `notes: ${notesInput.value.slice(0, 80)}`,
+      total_after: currentTotal
+    });
+    await loadLogs();
   });
 
-  notesInput.addEventListener('change', () => {
-    addLog(`Not alanı değişti: "${notesInput.value}"`);
+  agreeCheckbox.addEventListener('change', async () => {
+    const currentTotal = Number(counterEl.textContent) || 0;
+    await supabase.from('click_logs').insert({
+      action: 'checkbox_change',
+      detail: agreeCheckbox.checked ? 'checked' : 'unchecked',
+      total_after: currentTotal
+    });
+    await loadLogs();
   });
 
-  // 3. Seçim testi
-  agreeCheckbox.addEventListener('change', () => {
-    addLog(`Test kutusu: ${agreeCheckbox.checked ? 'İşaretlendi' : 'İşaret kaldırıldı'}`);
-  });
+  document.getElementById('refreshBtn').addEventListener('click', refreshAll);
 
-  // Logları .txt olarak indir
   document.getElementById('downloadLogBtn').addEventListener('click', () => {
-    const text = logs.map(l => `[${l.time}] ${l.message}`).join('\n');
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const lines = cachedLogs.slice().reverse().map(item => {
+      const time = new Date(item.created_at).toLocaleString('tr-TR');
+      return `[${time}] ${item.action} (${item.detail}) -> Toplam: ${item.total_after}`;
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'test-loglari.txt';
+    a.download = 'ortak-test-loglari.txt';
     a.click();
     URL.revokeObjectURL(url);
   });
 
-  // Logları temizle
-  document.getElementById('clearLogBtn').addEventListener('click', () => {
-    logs = [];
-    localStorage.removeItem('mps_logs');
-    renderLogs();
-  });
+  supabase
+    .channel('counter-realtime')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'click_counter' },
+      payload => {
+        if (payload.new && typeof payload.new.total !== 'undefined') {
+          counterEl.textContent = payload.new.total;
+        }
+      }
+    )
+    .subscribe();
+
+  refreshAll();
 </script>
 </body>
 </html>
