@@ -1,357 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Arşivim</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MultiProfile Sync - Test Sayfası</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:850px;margin:35px auto;padding:0 18px;background:#f4f6f8;color:#17202a}
+  .card{background:white;border:1px solid #dce2e8;border-radius:12px;padding:20px;margin:16px 0}
+  button{padding:10px 16px;margin:5px;border:0;border-radius:7px;background:#1769aa;color:white;cursor:pointer}
+  input,textarea{padding:10px;border:1px solid #b9c4cf;border-radius:7px;width:min(100%,420px);display:block;margin:8px 0}
+  .count{font-size:34px;font-weight:bold;color:#1769aa}
+  .hint{color:#52616b}
+  .spacer{height:500px;background:linear-gradient(#e9f0f5,#fff);border-radius:8px;padding:20px}
+</style>
 </head>
 <body>
+<h1>MultiProfile Sync Test</h1>
+<p class="hint">Bu sayfa, ana profildeki temel işlemlerin arka plan profillerine iletilip iletilmediğini test etmek içindir.</p>
 
-<!-- GİRİŞ -->
-<div id="login">
-    <h2>🔒 Özel Giriş</h2>
-    <input type="password" id="password" placeholder="Şifre">
-    <button onclick="login()">Giriş</button>
+<div class="card">
+  <h2>1. Tıklama testi</h2>
+  <p>Butona tıkla. Her profilde bu sayaç kendi oturumunda artmalıdır.</p>
+  <div class="count" id="counter">0</div>
+  <button id="addButton" onclick="document.getElementById('counter').textContent = Number(document.getElementById('counter').textContent)+1">Sayacı artır</button>
+  <button id="resetButton" onclick="document.getElementById('counter').textContent = 0">Sıfırla</button>
 </div>
 
-<!-- İÇERİK -->
-<div id="content" style="display:none;">
-    <h1>📁 Video Arşivim</h1>
-
-    <!-- RANDOM TUŞU -->
-    <button class="random-btn" onclick="randomVideo()">🎲 Random Video</button>
-
-    <div class="folder">
-        <h3>🎬 Klasör 1</h3>
-
-        <!-- VİDEO 1 -->
-        <div class="video-title">🎥 Erkek arkadaşımla Dedemi tanıştırdım Beni grup siktiler - HdAbla</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://player.vimeo.com/video/1152975110"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 2 -->
-        <div class="video-title">🎥 Arkadaşımın annesine taşınırken yardım ettim Karı çok güzel galiba aşık oldum</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://player.vimeo.com/video/1153000967"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 3 -->
-        <div class="video-title">🎥 Lovely x Cation The Animation - 02son</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video2.videa.hu/static/w1080p/8.3566670.2118904.1.13.1.1?md5=Qex0cS4AY2ZiPwcLILlk7g&expires=1768021209"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 4 -->
-        <div class="video-title">🎥 Fella Pure Mitarashi-san Chi no Jijou - The A</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video5.videa.hu/static/480p/7.1314913.2118904.1.11.1.1?md5=fMonB5m_8GomWqd2j2W8BQ&expires=1768021291"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 5 -->
-        <div class="video-title">🎥 Meijyou - 01</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video7.videa.hu/static/480p/8.1718545.2118904.1.11.1.1?md5=lBfSwb2UqcRoubWEIPUQZw&expires=1768021324"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 6 -->
-        <div class="video-title">🎥 Netorareta Bakunyuu Tsuma-tachi - 02</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video12.videa.hu/static/w480p/8.3497785.2118904.1.11.1.1?md5=UQAAEzCH67rty-P7ixI_rg&expires=1768021407"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 7 -->
-        <div class="video-title">🎥 Bakunyuu Maid Gari - 02son</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video3.videa.hu/static/480p/8.1851676.2118904.1.11.1.1?md5=jqM7fQyKXT-oka84Zxsukw&expires=1768021074"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 8 -->
-        <div class="video-title">🎥 Do S na Pet - 01</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video10.videa.hu/static/w480p/8.3555321.2118904.1.13.1.1?md5=0JxrYwLgfwPcs3AZ2-Vn0A&expires=1768021490"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 9 -->
-        <div class="video-title">🎥 Oni Chichi: Re-born 2. Bölüm Final</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video7.videa.hu/static/720p/7.1322677.2118904.1.11.1.1?md5=VbWjrVQJ7kcF4pN_WhZWAw&expires=1768021548"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 10 -->
-        <div class="video-title">🎥 Ikkyuu Nyuukon 1.Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video10.videa.hu/static/720p/8.1634944.2118904.1.11.1.1?md5=nCdpNPG9NHsO5YLSfxEr5g&expires=1768021627"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Kichiku: Haha Shimai Choukyou Nikki 3. Bölüm Final</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video3.videa.hu/static/480p/7.1413979.2118904.1.11.1.1?md5=QBzQ0ltx0tV2OOBspvMXtg&expires=1768021840"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Kichiku: Haha Shimai Choukyou Nikki 1. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video9.videa.hu/static/480p/7.1319644.2118904.1.11.1.1?md5=PXc82LOLgL6KTheFKPDHag&expires=1768021992"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Kegareboshi 2. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video11.videa.hu/static/w1080p/8.3562339.2118904.1.13.1.1?md5=XsO_l2400n1yvANURKOwYw&expires=1768022034"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Honey Blonde 2 1.Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video13.videa.hu/static/w480p/8.3562914.2118904.1.13.1.1?md5=b_B4sYC5Wfk2EPFUsd_Uyw&expires=1768022374"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Yuusha-hime Milia 3. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video7.videa.hu/static/w480p/8.3533060.2118904.1.13.1.1?md5=Jo_6-O8iUywZulNPVsxiyg&expires=1768022511"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 JK Bitch ni Shiboraretai 1. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video9.videa.hu/static/480p/7.1319282.2118904.1.11.1.1?md5=pRk32l_qpL17T7lns2CwnA&expires=1768022566"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Furyou ni Hamerarete Jusei Suru Kyonyuu Okaasan: Iki Jigoku ni Ochita Kazoku no Game The Animation 2. Bölüm Final</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video1.videa.hu/static/720p/7.1615469.2118904.1.11.1.1?md5=pV880Hk6ue3fJ7TgcdLAyg&expires=1768022626"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Oshikake! Bakunyuu Gal Harem Seikatsu 2. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video3.videa.hu/static/w480p/8.3531897.2118904.1.13.1.1?md5=ei_8_nTtNLbSZAcBKnYIyA&expires=1768022684"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Oshikake! Bakunyuu Gal Harem Seikatsu 1. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video13.videa.hu/static/w480p/8.3531788.2118904.1.11.1.1?md5=eTX3cPdyY0liUKIa4G2OoA&expires=1768022727"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Gaki ni Modotte Yarinaoshi!!! 2. Bölüm Final</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video1.videa.hu/static/480p/7.1401226.2118904.1.11.1.1?md5=LGrqxKpuaN4gE94WDFcXxw&expires=1768022783"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Tsuma ga Kirei ni Natta Wake 1. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video1.videa.hu/static/480p/7.1327148.2118904.1.11.1.1?md5=kmyxb9Zs9yfRaiI10wJUUg&expires=1768022828"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Shounen ga Otona ni Natta Natsu 4. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video12.videa.hu/static/480p/8.3185293.2118904.1.11.1.1?md5=ksYY1ngI0M0famVDM07Fsw&expires=1768022884"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Shiranai Koto Shiritai no? The Animation 1. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video5.videa.hu/static/480p/8.3187693.2118904.1.11.1.1?md5=uUMvVQoDifnQ9veljQWsWQ&expires=1768022965"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Bakunyuu Bomb 3. Bölüm Final</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video9.videa.hu/static/360p/7.1311869.2118904.1.11.1.1?md5=EKN9SJrqt957O54G677bdA&expires=1768023023"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Bakunyuu Bomb 2. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video1.videa.hu/static/360p/7.1311868.2118904.1.11.1.1?md5=pC-GWA8xsyRfeHYWmV_xPQ&expires=1768023062"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Mako-chan Kaihatsu Nikki 1. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video10.videa.hu/static/480p/8.1803761.2118904.1.11.1.1?md5=iZQG4g1hMBK5KHcnJsvBAA&expires=1768023105"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-
-        <!-- ÖRNEK VİDEO 12 -->
-        <div class="video-title">🎥 Kichiku: Haha Shimai Choukyou Nikki 3. Bölüm Final</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video3.videa.hu/static/480p/7.1413979.2118904.1.11.1.1?md5=QBzQ0ltx0tV2OOBspvMXtg&expires=1768021840"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-        <!-- ÖRNEK VİDEO 13 -->
-        <div class="video-title">🎥 Honey Blonde 2 1. Bölüm</div>
-        <div class="video-wrapper">
-            <iframe
-                src="https://video13.videa.hu/static/w480p/8.3562914.2118904.1.13.1.1?md5=27pu86yJs_DyFusFN-a5yQ&expires=1768021801"
-                allow="fullscreen; picture-in-picture"
-                allowfullscreen>
-            </iframe>
-        </div>
-
-    </div>
+<div class="card">
+  <h2>2. Metin yazma testi</h2>
+  <p>Yazdıktan sonra alanın dışına tıkla veya Tab tuşuna bas. Diğer profillere alan değeri gönderilir.</p>
+  <input id="nameInput" type="text" placeholder="Buraya bir metin yaz">
+  <textarea id="notes" rows="3" placeholder="Buraya not yaz"></textarea>
+  <p class="hint">Şifre alanları güvenlik nedeniyle senkronize edilmez.</p>
 </div>
 
-<script src="script.js"></script>
+<div class="card">
+  <h2>3. Seçim testi</h2>
+  <label><input id="agree" type="checkbox" style="display:inline;width:auto"> Test kutusunu işaretle</label>
+</div>
 
-<script>
-function randomVideo() {
-    const iframes = document.querySelectorAll(".video-wrapper iframe");
-    if (!iframes.length) return;
-
-    const randomIndex = Math.floor(Math.random() * iframes.length);
-    const iframe = iframes[randomIndex];
-
-    // Scroll ile videoyu ortala
-    iframe.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
-
-    // Autoplay ekle (src BOZULMADAN)
-    if (!iframe.src.includes("autoplay=1")) {
-        if (iframe.src.includes("?")) {
-            iframe.src += "&autoplay=1";
-        } else {
-            iframe.src += "?autoplay=1";
-        }
-    }
-}
-</script>
-
-
+<div class="card">
+  <h2>4. Kaydırma testi</h2>
+  <p>Sayfayı aşağı kaydır. Arka plan profilleri de aynı kaydırma konumuna gitmelidir.</p>
+  <div class="spacer">Sayfanın alt bölümüne kaydırmayı dene.</div>
+  <p id="bottom">Sayfanın sonuna ulaştın.</p>
+</div>
 </body>
 </html>
