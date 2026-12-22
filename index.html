@@ -7,23 +7,29 @@
 <style>
   body{font-family:Arial,sans-serif;max-width:850px;margin:35px auto;padding:0 18px;background:#f4f6f8;color:#17202a}
   .card{background:white;border:1px solid #dce2e8;border-radius:12px;padding:20px;margin:16px 0}
-  button{padding:10px 16px;margin:5px;border:0;border-radius:7px;background:#1769aa;color:white;cursor:pointer}
+  button{padding:10px 16px;margin:5px 5px 5px 0;border:0;border-radius:7px;background:#1769aa;color:white;cursor:pointer}
+  button.secondary{background:#52616b}
+  button.danger{background:#c0392b}
   input,textarea{padding:10px;border:1px solid #b9c4cf;border-radius:7px;width:min(100%,420px);display:block;margin:8px 0}
   .count{font-size:34px;font-weight:bold;color:#1769aa}
-  .hint{color:#52616b}
+  .hint{color:#52616b;font-size:14px}
   .spacer{height:500px;background:linear-gradient(#e9f0f5,#fff);border-radius:8px;padding:20px}
+  #logBox{background:#1e272e;color:#d2dae2;padding:12px;border-radius:8px;height:200px;overflow-y:auto;font-family:monospace;font-size:13px;line-height:1.5;margin-top:10px}
+  .log-entry{border-bottom:1px solid #2f3640;padding:3px 0}
+  .log-time{color:#0fbcf9;margin-right:8px}
 </style>
 </head>
 <body>
 <h1>MultiProfile Sync Test</h1>
-<p class="hint">Bu sayfa, ana profildeki temel işlemlerin arka plan profillerine iletilip iletilmediğini test etmek içindir.</p>
+<p class="hint">Bu sayfa, ana profildeki temel işlemlerin arka plan profillerine iletilip iletilmediğini test etmek içindir. Veriler tarayıcıda (localStorage) saklanır.</p>
 
 <div class="card">
   <h2>1. Tıklama testi</h2>
-  <p>Butona tıkla. Her profilde bu sayaç kendi oturumunda artmalıdır.</p>
+  <p>Butona tıkla. Her profilde bu sayaç kendi oturumunda artar ve kaydedilir.</p>
   <div class="count" id="counter">0</div>
-  <button id="addButton" onclick="document.getElementById('counter').textContent = Number(document.getElementById('counter').textContent)+1">Sayacı artır</button>
-  <button id="resetButton" onclick="document.getElementById('counter').textContent = 0">Sıfırla</button>
+  <button id="addButton">Sayacı artır</button>
+  <button id="resetButton" class="danger">Sayacı sıfırla</button>
+  <button id="resetAllButton" class="secondary">Tüm testi sıfırla</button>
 </div>
 
 <div class="card">
@@ -40,10 +46,112 @@
 </div>
 
 <div class="card">
+  <h2>Log Kayıtları (Kalıcı)</h2>
+  <p class="hint">Sayfa yenilense bile yapılan tüm işlemler ve tıklama sayısı burada tutulur.</p>
+  <button id="downloadLogBtn" class="secondary">Logları İndir (.txt)</button>
+  <button id="clearLogBtn" class="danger">Logları Temizle</button>
+  <div id="logBox"></div>
+</div>
+
+<div class="card">
   <h2>4. Kaydırma testi</h2>
   <p>Sayfayı aşağı kaydır. Arka plan profilleri de aynı kaydırma konumuna gitmelidir.</p>
   <div class="spacer">Sayfanın alt bölümüne kaydırmayı dene.</div>
   <p id="bottom">Sayfanın sonuna ulaştın.</p>
 </div>
+
+<script>
+  const counterEl = document.getElementById('counter');
+  const logBoxEl = document.getElementById('logBox');
+  const nameInput = document.getElementById('nameInput');
+  const notesInput = document.getElementById('notes');
+  const agreeCheckbox = document.getElementById('agree');
+
+  // Kayıtlı verileri yükle
+  let count = Number(localStorage.getItem('mps_counter')) || 0;
+  let logs = JSON.parse(localStorage.getItem('mps_logs')) || [];
+
+  counterEl.textContent = count;
+  renderLogs();
+
+  // Log ekleme fonksiyonu
+  function addLog(message) {
+    const now = new Date();
+    const time = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR');
+    logs.push({ time, message });
+    localStorage.setItem('mps_logs', JSON.stringify(logs));
+    renderLogs();
+  }
+
+  // Logları ekrana çizme
+  function renderLogs() {
+    logBoxEl.innerHTML = logs.map(item =>
+      `<div class="log-entry"><span class="log-time">[${item.time}]</span>${item.message}</div>`
+    ).join('');
+    logBoxEl.scrollTop = logBoxEl.scrollHeight;
+  }
+
+  // 1. Tıklama testi
+  document.getElementById('addButton').addEventListener('click', () => {
+    count++;
+    counterEl.textContent = count;
+    localStorage.setItem('mps_counter', count);
+    addLog(`Sayaç artırıldı -> Yeni değer: ${count}`);
+  });
+
+  document.getElementById('resetButton').addEventListener('click', () => {
+    count = 0;
+    counterEl.textContent = count;
+    localStorage.setItem('mps_counter', count);
+    addLog('Sayaç sıfırlandı (0)');
+  });
+
+  // Tüm test durumunu sıfırla
+  document.getElementById('resetAllButton').addEventListener('click', () => {
+    count = 0;
+    counterEl.textContent = 0;
+    localStorage.setItem('mps_counter', 0);
+
+    nameInput.value = '';
+    notesInput.value = '';
+    agreeCheckbox.checked = false;
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    addLog('Tüm test alanları ve sayaç sıfırlandı');
+  });
+
+  // 2. Metin yazma testi
+  nameInput.addEventListener('change', () => {
+    addLog(`Metin alanı değişti: "${nameInput.value}"`);
+  });
+
+  notesInput.addEventListener('change', () => {
+    addLog(`Not alanı değişti: "${notesInput.value}"`);
+  });
+
+  // 3. Seçim testi
+  agreeCheckbox.addEventListener('change', () => {
+    addLog(`Test kutusu: ${agreeCheckbox.checked ? 'İşaretlendi' : 'İşaret kaldırıldı'}`);
+  });
+
+  // Logları .txt olarak indir
+  document.getElementById('downloadLogBtn').addEventListener('click', () => {
+    const text = logs.map(l => `[${l.time}] ${l.message}`).join('\n');
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'test-loglari.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Logları temizle
+  document.getElementById('clearLogBtn').addEventListener('click', () => {
+    logs = [];
+    localStorage.removeItem('mps_logs');
+    renderLogs();
+  });
+</script>
 </body>
 </html>
